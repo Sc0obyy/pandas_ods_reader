@@ -61,12 +61,15 @@ def get_value(
     cell: etree._Element,
     parsed: bool = False,
 ) -> Tuple[Optional[Union[str, float]], int]:
-    text = cell.find(TABLE_CELL_TEXT_TAG, namespaces=cell.nsmap)
-    if text is None:
+    texts = cell.findall(TABLE_CELL_TEXT_TAG, namespaces=cell.nsmap)
+    if not texts:
         return None, 0
-    value: Union[str, float] = text.text or ""
+    value = "\n".join(t.text or "" for t in texts)
     if parsed and is_float(cell):
-        value = float(value)
+        try:
+            value = float(value)
+        except ValueError:
+            pass
     _n_repeated = cell.attrib.get(
         f"{{{cell.nsmap[TABLE_KEY]}}}{TABLE_CELL_REPEATED_ATTRIB}"
     )
